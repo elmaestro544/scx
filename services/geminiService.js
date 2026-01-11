@@ -17,7 +17,7 @@ const getKey = (keyName) => {
 // Helper to get configured model
 const getModel = (providerId) => {
     const provider = AI_PROVIDERS.find(p => p.id === providerId);
-    if (!provider) return 'gemini-2.5-flash'; 
+    if (!provider) return 'gemini-3-flash-preview'; 
     
     let keyName = '';
     switch(providerId) {
@@ -25,11 +25,18 @@ const getModel = (providerId) => {
         case 'openai': keyName = 'VITE_OPENAI_MODEL'; break;
         case 'groq': keyName = 'VITE_GROQ_MODEL'; break;
         case 'openrouter': keyName = 'VITE_OPENROUTER_MODEL'; break;
-        case 'perplexity': keyName = 'VITE_PERPLEXITY_MODEL'; break;
     }
     
     const configuredModel = getKey(keyName);
     return configuredModel || provider.defaultModel;
+};
+
+// Check if *any* valid key exists
+export const isAnyModelConfigured = () => {
+    return !!getKey('VITE_API_KEY') || 
+           !!getKey('VITE_OPENAI_API_KEY') || 
+           !!getKey('VITE_OPENROUTER_API_KEY') || 
+           !!getKey('VITE_GROQ_API_KEY');
 };
 
 export const getFirstAvailableProvider = () => {
@@ -37,7 +44,7 @@ export const getFirstAvailableProvider = () => {
     if (getKey('VITE_OPENAI_API_KEY')) return 'openai';
     if (getKey('VITE_GROQ_API_KEY')) return 'groq';
     if (getKey('VITE_OPENROUTER_API_KEY')) return 'openrouter';
-    return 'gemini';
+    return 'gemini'; 
 };
 
 export const hasKeyForProvider = (providerId) => {
@@ -73,27 +80,27 @@ const cleanAndParseJSON = (str) => {
     throw new Error("Failed to parse AI response.");
 };
 
-export const analyzeSchedule = async (inputFiles, isLegacySingle, standardId, language, providerId = 'gemini') => {
+export const analyzeSchedule = async (inputFiles, standardId, language, providerId = 'gemini') => {
     
     const standardObj = PLANNING_STANDARDS.find(s => s.id === standardId);
     const standardName = standardObj ? standardObj.name.en : "General Best Practices";
 
     const systemInstruction = `You are a Senior Expert in Project Management and Scheduling QA (Primavera P6/MSP Expert).
-    Your task is to analyze multiple sources of schedule data (Screenshots of Gantt charts, XER files, CSV, or Text) and generate a structured PowerBI-style dataset.
+    Your task is to analyze schedule data from multiple sources (Screenshots, XER files, CSV, or Text) and generate a structured PowerBI-style dataset.
 
     ### PRIMAVERA XER PARSING:
-    If an XER file is provided, look for tables like:
-    - %T TASK: Activity ID, Name, Duration, Start, Finish.
+    If an XER file is provided as text, look for tables starting with %T like:
+    - %T TASK: Contains Activity ID (task_code), Name (task_name), Durations, Dates.
     - %T TASKRSRC: Resource assignments.
     - %T TASKPRED: Relationships and Lags.
-    - %T PROJWBS: WBS hierarchy.
+    Use this raw data to perform a deeper forensic health check.
 
     ### DUAL LANGUAGE OUTPUT:
     All narrative fields must be objects with 'en' and 'ar'.
 
     ### Specific Report Sections:
     - Overview Stats: Total activities, critical activities, duration.
-    - Health Check: Specifically evaluate against **${standardName}**.
+    - Health Check: Evaluate against **${standardName}**.
     - Activities: List the most relevant activities found.
 
     ### Output Format:
@@ -117,33 +124,40 @@ export const analyzeSchedule = async (inputFiles, isLegacySingle, standardId, la
         
         if (!currentKey) throw new Error(`${providerId} API Key missing.`);
 
-        // Prepare parts
-        const parts = [];
-        const filesToProcess = Array.isArray(inputFiles) ? inputFiles : [{ type: isLegacySingle ? 'image' : 'text', data: inputFiles }];
-
-        filesToProcess.forEach(file => {
-            if (file.type === 'image') {
-                const base64Data = file.data.includes('base64,') ? file.data.split('base64,')[1] : file.data;
-                parts.push({ inlineData: { mimeType: 'image/png', data: base64Data } });
-            } else {
-                parts.push({ text: `Source (${file.name || 'Text'}):\n${file.data}` });
-            }
-        });
-
         if (providerId === 'gemini') {
             const client = new GoogleGenAI({ apiKey: currentKey });
             const selectedModel = getModel('gemini');
 
+            // Handle multiple parts (Gemini Multimodal)
+            const parts = [];
+            
+            // Check if inputFiles is a single string (legacy) or an array
+            const files = Array.isArray(inputFiles) ? inputFiles : [{ type: 'text', data: inputFiles }];
+
+            files.forEach(file => {
+                if (file.type === 'image') {
+                    const base64Data = file.data.includes('base64,') ? file.data.split('base64,')[1] : file.data;
+                    parts.push({ inlineData: { mimeType: 'image/png', data: base64Data } });
+                } else {
+                    parts.push({ text: `Source (${file.name || 'Data'}):\n${file.data}` });
+                }
+            });
+
+            if (parts.length === 0) throw new Error("No data provided for analysis.");
+
             const result = await client.models.generateContent({
                 model: selectedModel,
                 contents: { parts },
-                config: { systemInstruction, responseMimeType: "application/json" }
+                config: { 
+                    systemInstruction,
+                    responseMimeType: "application/json" 
+                }
             });
 
             return cleanAndParseJSON(result.text);
         } else {
-            // OpenAI/Groq/OpenRouter implementation omitted for brevity, but follows same principle
-            throw new Error("Provider implementation pending update for multimodal array.");
+            // OpenAI/Others logic would go here, simplified for now to focus on Gemini
+            throw new Error(`${providerId} currently only supports single text input. Please use Gemini for multimodal/XER analysis.`);
         }
 
     } catch (e) {

@@ -19,12 +19,12 @@ export const AI_PROVIDERS = [
   { 
     id: 'gemini', 
     name: 'Google Gemini', 
-    defaultModel: 'gemini-2.5-flash',
+    defaultModel: 'gemini-3-flash-preview',
     description: 'Required for default analysis',
     models: [
-        { id: 'gemini-3-pro-preview', name: 'Gemini 3 Pro Preview' },
-        { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash' },
-        { id: 'gemini-2.0-flash', name: 'Gemini 2.0 Flash' }
+        { id: 'gemini-3-flash-preview', name: 'Gemini 3 Flash' },
+        { id: 'gemini-3-pro-preview', name: 'Gemini 3 Pro' },
+        { id: 'gemini-2.5-flash-lite-latest', name: 'Gemini 2.5 Flash Lite' }
     ],
     icon: '⚡' 
   },
@@ -89,7 +89,7 @@ export const STANDARD_DETAILS = {
       },
       {
         name: { en: "3. Lags", ar: "3. التداخلات الإيجابية (Lags)" },
-        desc: { en: "Lags should be minimized. Max 5% of relationships.", ar: "يجب تقليل التداخلات الإيجابية. الحد الأقصى 5%." }
+        desc: { en: "Lags should be minimized. Max 5% of relationships.", ar: "يجب تقليل التداخلات الإيجابية. الحد الأقصى 5% من العلاقات." }
       },
       {
         name: { en: "4. Relationship Types", ar: "4. أنواع العلاقات" },
@@ -110,7 +110,7 @@ export const STANDARD_DETAILS = {
     criteria: [
       {
         name: { en: "Level 1-4 Structure", ar: "هيكلية المستويات 1-4" },
-        desc: { en: "Schedule must clearly rollup from Activity (L4) to WBS (L3), Area (L2), and Project (L1).", ar: "يجب أن يترابط الجدول بوضوح من النشاط (م4) إلى المشروع (م1)." }
+        desc: { en: "Schedule must clearly rollup from Activity (L4) to WBS (L3), Area (L2), and Project (L1).", ar: "يجب أن يترابط الجدول بوضوح من النشاط (م4) إلى هيكل العمل (م3)، والمنطقة (م2)، والمشروع (م1)." }
       }
     ]
   },
@@ -123,7 +123,7 @@ export const STANDARD_DETAILS = {
     criteria: [
       {
         name: { en: "Time for Completion", ar: "وقت الإنجاز" },
-        desc: { en: "Schedule must respect the Time for Completion as stated in the Appendix to Tender.", ar: "يجب أن يحترم الجدول وقت الإنجاز المذكور." }
+        desc: { en: "Schedule must respect the Time for Completion as stated in the Appendix to Tender.", ar: "يجب أن يحترم الجدول وقت الإنجاز المذكور في ملحق العطاء." }
       }
     ]
   },
@@ -164,7 +164,7 @@ export const i18n = {
     
     // Home
     homeWelcome: "Review Schedules Faster & Better",
-    homeDescription: "Upload schedule files (XER/CSV/XML) or multiple screenshots of Gantt Charts. Your intelligent assistant will analyze them according to PMC standards.",
+    homeDescription: "Upload schedule files (XER/CSV/XML) or screenshots of Gantt Charts. Your intelligent assistant will analyze them according to PMC standards.",
     homeAgentTitle: "Start Analysis",
     homeAgentDesc: "Comprehensive analysis, non-compliance detection, and professional contractor notes.",
     
@@ -174,7 +174,7 @@ export const i18n = {
     inputLabel: "Upload Schedules or Drop Photos",
     inputPlaceholder: "Paste schedule narrative or analysis text here...",
     dragDrop: "Click to upload or drag and drop",
-    dragDropSub: "Accepts XER, CSV, Text files or multiple screenshots of Gantt Charts",
+    dragDropSub: "Accepts XER, CSV, Text files or Images (Screenshots) of Gantt Charts",
     selectStandard: "Select Review Standard",
     selectProvider: "Select AI Provider",
     analyzeButton: "Run Expert Analysis",
@@ -247,15 +247,6 @@ export const i18n = {
     authRequiredMessage: "Please sign in to access the expert scheduling assistant.",
     getStarted: "Get Started",
     noCreditCardRequired: "No credit card required.",
-    login: "Login",
-    register: "Register",
-    emailAddress: "Email",
-    password: "Password",
-    forgotPassword: "Forgot Password?",
-    dontHaveAccount: "No account?",
-    alreadyHaveAccount: "Have account?",
-    continueWithGoogle: "Google",
-    orWithEmail: "Email"
   },
   [Language.AR]: {
     title: "SchedAI",
@@ -268,7 +259,7 @@ export const i18n = {
 
     // Home
     homeWelcome: "راجع جداولك الزمنية أسرع وبجودة أعلى",
-    homeDescription: "قم برفع ملفات الجدول الزمني (XER/CSV) أو صور متعددة للمخططات، وسيقوم المساعد الذكي بتحليلها وفق معايير PMC.",
+    homeDescription: "قم برفع ملفات الجدول الزمني (XER/CSV) أو صور المخططات، وسيقوم المساعد الذكي بتحليلها وفق معايير PMC.",
     homeAgentTitle: "ابدأ التحليل الآن",
     homeAgentDesc: "تحليل شامل، اكتشاف عدم التطابق، وتوليد ملاحظات احترافية.",
 
@@ -351,14 +342,5 @@ export const i18n = {
     authRequiredMessage: "يرجى تسجيل الدخول للوصول إلى المساعد الذكي.",
     getStarted: "ابدأ الآن",
     noCreditCardRequired: "لا حاجة لبطاقة ائتمان.",
-    login: "دخول",
-    register: "تسجيل",
-    emailAddress: "البريد",
-    password: "كلمة المرور",
-    forgotPassword: "نسيت كلمة المرور؟",
-    dontHaveAccount: "ليس لديك حساب؟",
-    alreadyHaveAccount: "لديك حساب؟",
-    continueWithGoogle: "جوجل",
-    orWithEmail: "البريد"
   },
 };

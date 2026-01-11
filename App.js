@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { AppView, Language, i18n } from './constants.js';
 import Home from './components/Home.js';
@@ -11,6 +10,7 @@ import AuthModal from './components/AuthModal.js';
 import AuthRequired from './components/AuthRequired.js';
 import SettingsModal from './components/SettingsModal.js';
 import { Logo, SunIcon, MoonIcon, MenuIcon, CloseIcon, UserIcon, SettingsIcon } from './components/Shared.js';
+import { isAnyModelConfigured } from './services/geminiService.js';
 import { supabase } from './services/supabaseClient.js';
 
 // Header Component
